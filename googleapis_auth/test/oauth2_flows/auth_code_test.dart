@@ -263,6 +263,20 @@ void main() {
         }
       }
 
+      Future<(int, String)> callRedirectionEndpointForPage(
+        Uri authCodeCall,
+      ) async {
+        final ioClient = HttpClient();
+        try {
+          final request = await ioClient.getUrl(authCodeCall);
+          final response = await request.close();
+          final body = await utf8.decodeStream(response);
+          return (response.statusCode, body);
+        } finally {
+          ioClient.close();
+        }
+      }
+
       Future<void> postToRedirectionEndpoint(Uri authCodeCall) async {
         final ioClient = HttpClient();
 
@@ -417,6 +431,69 @@ void main() {
           expectAsync1(userPromptInvalidAuthCodeCallback),
         );
         await expectLater(flow.run(), throwsA(isUserConsentException));
+      });
+
+      test(
+        'serves customErrorPage with status 500 on failed callback',
+        () async {
+          const errorPage = '<html><body>custom error</body></html>';
+          late Future<(int, String)> page;
+          void prompt(String url) {
+            final redirectUri = validateUserPromptUri(url);
+            page = callRedirectionEndpointForPage(
+              Uri(
+                scheme: redirectUri.scheme,
+                host: redirectUri.host,
+                port: redirectUri.port,
+                path: redirectUri.path,
+                queryParameters: {
+                  'state': Uri.parse(url).queryParameters['state'],
+                  'error': 'access_denied',
+                },
+              ),
+            );
+          }
+
+          final flow = AuthorizationCodeGrantServerFlow(
+            authEndpoints,
+            clientId,
+            scopes,
+            mockClient(successFullResponse(manual: false), expectClose: false),
+            prompt,
+            customErrorPage: errorPage,
+          );
+          await expectLater(flow.run(), throwsA(isUserConsentException));
+          expect(await page, (500, errorPage));
+        },
+      );
+
+      test('serves an empty 500 response without customErrorPage', () async {
+        late Future<(int, String)> page;
+        void prompt(String url) {
+          final redirectUri = validateUserPromptUri(url);
+          page = callRedirectionEndpointForPage(
+            Uri(
+              scheme: redirectUri.scheme,
+              host: redirectUri.host,
+              port: redirectUri.port,
+              path: redirectUri.path,
+              queryParameters: {
+                'state': Uri.parse(url).queryParameters['state'],
+                'error': 'access_denied',
+              },
+            ),
+          );
+        }
+
+        final flow = AuthorizationCodeGrantServerFlow(
+          authEndpoints,
+          clientId,
+          scopes,
+          mockClient(successFullResponse(manual: false), expectClose: false),
+          prompt,
+        );
+        await expectLater(flow.run(), throwsA(isUserConsentException));
+        expect(await page, (500, ''));
       });
     }, testOn: '!browser');
   });

@@ -28,6 +28,7 @@ class AuthorizationCodeGrantServerFlow
   final PromptUserForConsent userPrompt;
   final int listenPort;
   final String? customPostAuthPage;
+  final String? customErrorPage;
 
   AuthorizationCodeGrantServerFlow(
     super.authEndpoints,
@@ -38,6 +39,7 @@ class AuthorizationCodeGrantServerFlow
     super.hostedDomain,
     this.listenPort = 0,
     this.customPostAuthPage,
+    this.customErrorPage,
   });
 
   @override
@@ -122,6 +124,12 @@ class AuthorizationCodeGrantServerFlow
         return credentials;
       } catch (e) {
         request.response.statusCode = 500;
+        final errorPage = customErrorPage;
+        if (errorPage != null) {
+          request.response
+            ..headers.set('content-type', 'text/html; charset=UTF-8')
+            ..write(errorPage);
+        }
         await request.response.close().catchError((_) {});
         rethrow;
       }
