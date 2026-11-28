@@ -1,3 +1,10 @@
+## 2.3.8
+
+- Add an optional `customErrorPage` argument to `clientViaUserConsent` and
+  `obtainAccessCredentialsViaUserConsent`. The HTML is sent as the body of the
+  `500` response the local redirect server returns when the authorization
+  callback fails.
+
 ## 2.3.7
 
 - Fix Markdown warning alert formatting in README.
