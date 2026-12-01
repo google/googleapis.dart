@@ -109,6 +109,10 @@ String _stripBase64Equals(String value) {
 /// NOTE: It is important to transmit the authorization code in a secure manner
 /// to the server. You should use "anti-request forgery state tokens" to guard
 /// against "cross site request forgery" attacks.
+///
+/// [universeDomain] specifies the universe domain for the returned credentials
+/// (defaults to [defaultUniverseDomain]). If non-default, a custom
+/// [authEndpoints] implementation must be provided.
 Future<AccessCredentials> obtainAccessCredentialsViaCodeExchange(
   http.Client client,
   ClientId clientId,
@@ -116,7 +120,10 @@ Future<AccessCredentials> obtainAccessCredentialsViaCodeExchange(
   String redirectUrl = 'postmessage',
   String? codeVerifier,
   AuthEndpoints authEndpoints = const GoogleAuthEndpoints(),
+  String universeDomain = defaultUniverseDomain,
 }) async {
+  final normalizedUniverse = normalizeUniverseDomain(universeDomain);
+  validateAuthEndpointsForUniverse(authEndpoints, normalizedUniverse);
   final jsonMap = await client.oauthTokenRequest({
     'client_id': clientId.identifier,
     'client_secret': clientId.secret ?? '',
@@ -139,7 +146,13 @@ Future<AccessCredentials> obtainAccessCredentialsViaCodeExchange(
   }
   final scopes = scope.split(' ').toList();
 
-  return AccessCredentials(accessToken, refreshToken, scopes, idToken: idToken);
+  return AccessCredentials(
+    accessToken,
+    refreshToken,
+    scopes,
+    idToken: idToken,
+    universeDomain: normalizedUniverse,
+  );
 }
 
 List<String> parseScopes(Map<String, dynamic> json) {
