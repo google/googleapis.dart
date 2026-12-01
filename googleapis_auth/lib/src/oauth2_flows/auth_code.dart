@@ -109,6 +109,10 @@ String _stripBase64Equals(String value) {
 /// NOTE: It is important to transmit the authorization code in a secure manner
 /// to the server. You should use "anti-request forgery state tokens" to guard
 /// against "cross site request forgery" attacks.
+///
+/// [universeDomain] specifies the universe domain for the returned credentials
+/// (defaults to [defaultUniverseDomain]). If non-default, a custom
+/// [authEndpoints] implementation must be provided.
 Future<AccessCredentials> obtainAccessCredentialsViaCodeExchange(
   http.Client client,
   ClientId clientId,
