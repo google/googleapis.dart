@@ -1,4 +1,4 @@
-## 2.4.0-wip
+## 2.4.0
 
 - Exported `defaultUniverseDomain` (`googleapis.com`), added `universeDomain` to
   `AccessCredentials` (defaulting to `googleapis.com`, normalized to lowercase
