@@ -1,9 +1,36 @@
-## 2.3.8
+## 2.4.1
 
 - Add an optional `customErrorPage` argument to `clientViaUserConsent` and
   `obtainAccessCredentialsViaUserConsent`. The HTML is sent as the body of the
   `500` response the local redirect server returns when the authorization
   callback fails.
+
+## 2.4.0
+
+- Exported `defaultUniverseDomain` (`googleapis.com`), added `universeDomain` to
+  `AccessCredentials` (defaulting to `googleapis.com`, normalized to lowercase
+  and validated as a DNS domain name, omitted from `toJson()` when default), and
+  propagated universe domains across GCE metadata server credentials and
+  credential refresh.
+- Added optional `universeDomain` parameter to `clientViaRefreshToken()` and
+  `obtainAccessCredentialsViaCodeExchange()`, and rejected using default
+  `GoogleAuthEndpoints` (`oauth2.googleapis.com`) with non-default universe
+  credentials.
+- Propagated `universeDomain` through `signBlob()`, `AuthClient.sign()`, and
+  `ImpersonatedAuthClient` (exposing `ImpersonatedAuthClient.universeDomain` and
+  optional `endpoint`/`quotaProject` parameters), enforcing HTTPS IAM endpoints
+  and symmetric cross-universe isolation.
+- Added `privateKeyId` and `tokenUri` properties to `ServiceAccountCredentials`.
+- `JwtFlow` now issues self-signed JWTs directly (with `kid` when available) for
+  non-default `universe_domain` service accounts, rejects domain-wide delegation
+  and empty scopes outside `googleapis.com`, and honors custom `token_uri`
+  endpoints in the default universe.
+- Hardened STS and ADC credential loading (`authorized_user`, `external_account`,
+  and `impersonated_service_account`): rejects non-default `universe_domain` and
+  `token_uri` on `authorized_user`, validates HTTPS IAM/STS endpoints and
+  cross-universe mismatches before token exchange, supports `{universe_domain}`
+  substitution in `token_url` and `service_account_impersonation_url`, and
+  forwards `delegates` and `quotaProject`.
 
 ## 2.3.7
 
