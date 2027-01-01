@@ -127,6 +127,10 @@ Future<AutoRefreshingAuthClient> clientViaApplicationDefaultCredentials({
 /// {@template googleapis_auth_custom_post_auth_page}
 /// If provided, default post authentication page is replaced with html code
 /// specified in [customPostAuthPage] variable.
+///
+/// If [customErrorPage] is provided, it is sent as the HTML body of the
+/// `500` response the local server returns when the authorization callback
+/// fails. Without it, that response has an empty body.
 /// {@endtemplate}
 Future<AutoRefreshingAuthClient> clientViaUserConsent(
   ClientId clientId,
@@ -136,6 +140,7 @@ Future<AutoRefreshingAuthClient> clientViaUserConsent(
   String? hostedDomain,
   int listenPort = 0,
   String? customPostAuthPage,
+  String? customErrorPage,
   AuthEndpoints authEndpoints = const GoogleAuthEndpoints(),
 }) async {
   var closeUnderlyingClient = false;
@@ -153,6 +158,7 @@ Future<AutoRefreshingAuthClient> clientViaUserConsent(
     hostedDomain: hostedDomain,
     listenPort: listenPort,
     customPostAuthPage: customPostAuthPage,
+    customErrorPage: customErrorPage,
   );
 
   AccessCredentials credentials;
@@ -262,6 +268,7 @@ Future<AccessCredentials> obtainAccessCredentialsViaUserConsent(
   String? hostedDomain,
   int listenPort = 0,
   String? customPostAuthPage,
+  String? customErrorPage,
   AuthEndpoints authEndpoints = const GoogleAuthEndpoints(),
 }) => AuthorizationCodeGrantServerFlow(
   authEndpoints,
@@ -272,6 +279,7 @@ Future<AccessCredentials> obtainAccessCredentialsViaUserConsent(
   hostedDomain: hostedDomain,
   listenPort: listenPort,
   customPostAuthPage: customPostAuthPage,
+  customErrorPage: customErrorPage,
 ).run();
 
 /// Obtain oauth2 [AccessCredentials] using the oauth2 authentication code flow.
